@@ -1796,6 +1796,10 @@ a:focus-visible > .shot {
 .cs-menu[hidden] {
   display: none;
 }
+/* On phones the button isn't at the right edge, so pin the list to the screen. */
+@media (max-width: 639px) {
+  .cs-menu { position: fixed; top: 3.75rem; right: 1rem; left: auto; }
+}
 .cs-menu-link {
   display: grid;
   gap: 0.1rem;
@@ -1823,11 +1827,15 @@ a:focus-visible > .shot {
   display: flex;
   align-items: center;
   min-height: 2.75rem;
-  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
   padding: 0 0.75rem;
-  border-top: 1px solid var(--line);
-  font-size: 0.875rem;
-  color: var(--text-muted);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.cs-menu-all[aria-current="page"] {
+  color: var(--accent-ink);
 }
 .cs-menu-all:hover {
   color: var(--accent);

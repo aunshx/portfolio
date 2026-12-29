@@ -55,6 +55,14 @@ export function CaseStudyMenu({ current }: { current?: string }) {
         />
       </button>
       <div id={id} hidden={!open} className="cs-menu">
+        <Link
+          href="/work"
+          aria-current={current === "index" ? "page" : undefined}
+          onClick={() => setOpen(false)}
+          className="cs-menu-all"
+        >
+          All case studies
+        </Link>
         <ul>
           {CASE_STUDY_INDEX.map((c) => (
             <li key={c.slug}>
@@ -70,14 +78,6 @@ export function CaseStudyMenu({ current }: { current?: string }) {
             </li>
           ))}
         </ul>
-        <Link
-          href="/work"
-          aria-current={current === "index" ? "page" : undefined}
-          onClick={() => setOpen(false)}
-          className="cs-menu-all"
-        >
-          All case studies
-        </Link>
       </div>
     </div>
   );
@@ -89,6 +89,16 @@ export function CaseStudyList({ current, onPick }: { current?: string; onPick?: 
     <li>
       <p className="pt-3 pb-1 text-[0.75rem] font-medium uppercase tracking-[0.12em] text-faint">Case studies</p>
       <ul className="border-l border-line pl-3">
+        <li>
+          <Link
+            href="/work"
+            onClick={onPick}
+            aria-current={current === "index" ? "page" : undefined}
+            className="flex min-h-11 items-baseline text-base text-text hover:text-accent aria-[current=page]:text-accent"
+          >
+            All case studies
+          </Link>
+        </li>
         {CASE_STUDY_INDEX.map((c) => (
           <li key={c.slug}>
             <Link
@@ -102,16 +112,6 @@ export function CaseStudyList({ current, onPick }: { current?: string; onPick?: 
             </Link>
           </li>
         ))}
-        <li>
-          <Link
-            href="/work"
-            onClick={onPick}
-            aria-current={current === "index" ? "page" : undefined}
-            className="flex min-h-11 items-center text-base text-text hover:text-accent aria-[current=page]:text-accent"
-          >
-            All case studies
-          </Link>
-        </li>
       </ul>
     </li>
   );

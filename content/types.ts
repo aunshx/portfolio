@@ -131,6 +131,23 @@ export type CaseStudy = {
     lead?: string;
     items: { title: string; chose: string; over: string; why: string }[];
   };
+  /** The problem, who has it, what the product won't do and how to tell if it works. */
+  product?: {
+    title: string;
+    paragraphs: string[];
+    users: { who: string; need: string }[];
+    nots: { title: string; detail: string }[];
+    measures?: { lead: string; items: string[] };
+  };
+  /** How it behaves over time: the loop, then what can go wrong and what handles it. */
+  system?: {
+    title: string;
+    lead: string;
+    loop: { title: string; detail: string; person?: boolean }[];
+    risks: { risk: string; design: string }[];
+  };
+  /** Things that broke or turned out wrong, and what changed. */
+  lessons?: { title: string; items: { title: string; happened: string; changed: string }[] };
   ownership: {
     heading: string;
     intro: string;

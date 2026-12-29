@@ -176,6 +176,58 @@ export default function CaseStudy({ study }: { study: Study }) {
           </div>
         </Section>
 
+        {/* Product */}
+        {study.product && (
+          <Section id="product">
+            <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+              <div>
+                <Eyebrow>The problem</Eyebrow>
+                <SectionTitle id="product">{study.product.title}</SectionTitle>
+              </div>
+              <div className="space-y-5 text-[17px] leading-relaxed text-text">
+                {study.product.paragraphs.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </div>
+            <div className="mt-14 grid gap-12 lg:grid-cols-2 lg:gap-16">
+              <div>
+                <h3 className="text-[1.25rem] font-semibold tracking-[-0.02em] text-text">Who it&apos;s for</h3>
+                <dl className="mt-4 border-t border-line">
+                  {study.product.users.map((u) => (
+                    <div key={u.who} className="border-b border-line py-4">
+                      <dt className="text-[15.5px] font-semibold text-text">{u.who}</dt>
+                      <dd className="mt-1 text-[15.5px] leading-relaxed text-muted">{u.need}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+              <div>
+                <h3 className="text-[1.25rem] font-semibold tracking-[-0.02em] text-text">What it won&apos;t be</h3>
+                <dl className="mt-4 border-t border-line">
+                  {study.product.nots.map((n) => (
+                    <div key={n.title} className="border-b border-line py-4">
+                      <dt className="text-[15.5px] font-semibold text-text">{n.title}</dt>
+                      <dd className="mt-1 text-[15.5px] leading-relaxed text-muted">{n.detail}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+            {study.product.measures && (
+              <div className="mt-12 rounded-2xl border border-line bg-surface p-6 sm:p-8">
+                <h3 className="text-[1.25rem] font-semibold tracking-[-0.02em] text-text">How to tell if it works</h3>
+                <p className="mt-2 max-w-[60ch] text-[15.5px] leading-relaxed text-muted">{study.product.measures.lead}</p>
+                <ul className="mt-5 grid gap-x-10 gap-y-4 text-[15.5px] leading-relaxed text-text md:grid-cols-3">
+                  {study.product.measures.items.map((m) => (
+                    <li key={m} className="border-t border-line pt-3">{m}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </Section>
+        )}
+
         {/* Decisions */}
         {study.decisions && (
           <Section id="decisions" tint>
@@ -248,6 +300,69 @@ export default function CaseStudy({ study }: { study: Study }) {
                 <Phone key={s.src} shot={s} />
               ))}
             </div>
+          </Section>
+        )}
+
+        {/* System */}
+        {study.system && (
+          <Section id="system">
+            <Reveal>
+              <Eyebrow>System</Eyebrow>
+              <SectionTitle id="system">{study.system.title}</SectionTitle>
+              <Lead>{study.system.lead}</Lead>
+            </Reveal>
+            <ol className="mt-10 grid gap-3 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
+              {study.system.loop.map((s) => (
+                <li
+                  key={s.title}
+                  className={`rounded-xl border bg-surface p-5 ${s.person ? "border-[var(--cs-accent)]" : "border-line"}`}
+                >
+                  <p className={`text-[13px] font-medium ${s.person ? "text-[var(--cs-accent)]" : "text-faint"}`}>
+                    {s.person ? "You" : study.title}
+                  </p>
+                  <h3 className="mt-1.5 text-[17px] font-semibold tracking-[-0.01em] text-text">{s.title}</h3>
+                  <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{s.detail}</p>
+                </li>
+              ))}
+            </ol>
+            <h3 className="mt-14 text-[1.25rem] font-semibold tracking-[-0.02em] text-text">
+              What can go wrong, and what handles it
+            </h3>
+            <dl className="mt-4 border-t border-line">
+              {study.system.risks.map((r) => (
+                <div key={r.risk} className="grid gap-1.5 border-b border-line py-5 md:grid-cols-[1fr_1.8fr] md:gap-10">
+                  <dt className="text-[16px] font-semibold leading-snug text-text">{r.risk}</dt>
+                  <dd className="text-[15.5px] leading-relaxed text-muted">{r.design}</dd>
+                </div>
+              ))}
+            </dl>
+          </Section>
+        )}
+
+        {/* Lessons */}
+        {study.lessons && (
+          <Section id="lessons" tint>
+            <Reveal>
+              <Eyebrow>Lessons</Eyebrow>
+              <SectionTitle id="lessons">{study.lessons.title}</SectionTitle>
+            </Reveal>
+            <ul className="mt-10 border-t border-line-strong sm:mt-12">
+              {study.lessons.items.map((l) => (
+                <li key={l.title} className="cs-decision">
+                  <h3 className="cs-decision-title">{l.title}</h3>
+                  <dl className="cs-decision-body">
+                    <div>
+                      <dt>What happened</dt>
+                      <dd className="text-muted">{l.happened}</dd>
+                    </div>
+                    <div>
+                      <dt>What changed</dt>
+                      <dd className="text-text">{l.changed}</dd>
+                    </div>
+                  </dl>
+                </li>
+              ))}
+            </ul>
           </Section>
         )}
 
@@ -396,7 +511,9 @@ export default function CaseStudy({ study }: { study: Study }) {
           </ol>
           {study.tech.decisions.length > 0 && (
           <div
-            className={`mt-8 grid gap-3 ${study.tech.decisions.length % 2 ? "md:grid-cols-3" : "md:grid-cols-2"}`}
+            className={`mt-8 grid gap-3 ${
+              study.tech.decisions.length === 1 ? "" : study.tech.decisions.length % 2 ? "md:grid-cols-3" : "md:grid-cols-2"
+            }`}
           >
             {study.tech.decisions.map((d) => (
               <div key={d.title} className="rounded-xl border border-line p-5">

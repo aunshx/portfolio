@@ -11,13 +11,13 @@ const SCOUT_IMG = "/images/case-studies/scout";
 const scout: CaseStudy = {
   slug: "scout",
   title: "Scout",
-  tagline: "AI outreach that finds the people, books the calls and writes them up.",
+  tagline: "Your AI chief of staff for outreach.",
   description:
-    "How Scout works: an agent that finds people to interview, emails them from your own inbox, books the calls and turns each one into notes and evidence, with a person approving every step that matters.",
+    "How Scout works: an agent that finds people to interview, emails them from your own inbox, books the calls and turns each one into notes and evidence, with a person reviewing the first emails by default.",
   domain: "okscout.io",
   link: "https://okscout.io",
   meta: [
-    { label: "Role", value: "Founding engineer. Designed and built all of it" },
+    { label: "Role", value: "Engineering Lead. Designed and built all of it" },
     { label: "Stack", value: "React, TypeScript, Hono, Cloudflare Workers, D1" },
     { label: "Year", value: "2026. Live at okscout.io, in early access" },
     { label: "Origin", value: "Built for our own I-Corps interviews on FRED" },
@@ -31,13 +31,38 @@ const scout: CaseStudy = {
     caption: "The review screen, with made-up people. Every suggestion shows its reasons and its source before anyone says yes.",
   },
   summary:
-    "Customer discovery means talking to a lot of strangers, and most of the work is everything around the call. Scout takes a goal like 15 calls with restaurant owners by December, finds people who fit, emails them from your inbox, follows up, books the calls and writes up what was said against your hypotheses. You approve the list and the first email. It does the rest.",
+    "Customer discovery means talking to a lot of strangers, and most of the work is everything around the call. Scout takes a goal like 15 calls with restaurant owners by December, finds people who fit, emails them from your inbox, follows up, books the calls and writes up what was said against your hypotheses. You review the people and their first emails together. It does the rest.",
   stats: [
     { value: "94", unit: "%", label: "of eval cases passed on the cheap model, up from 73%" },
     { value: "16/16", label: "grounding cases passed, up from 1 of 12" },
     { value: "1.0", unit: "s", label: "median chat turn on Claude Haiku" },
-    { value: "0", label: "emails sent before a person approves the batch", accent: true },
+    { value: "0", label: "emails sent before a person approves the batch, by default", accent: true },
   ],
+  product: {
+    title: "The calls were never the slow part",
+    paragraphs: [
+      "NSF I-Corps expects a team to run more than 100 interviews in about seven weeks. The work is spread over a spreadsheet, LinkedIn, Gmail, Calendly, a notetaker and a slide of hypotheses. Most of the time goes to moving things between them, not to the conversations.",
+      "So Scout is organized around a hypothesis, not a contact list. A call becomes evidence. The evidence moves the hypothesis. Whatever is still unproven decides who to look for next, and that search starts the loop again.",
+    ],
+    users: [
+      { who: "The founder running discovery", need: "Find the right people fast, never lose track of a conversation, and see which hypotheses hold up." },
+      { who: "The teammate doing interviews", need: "Quick notes, clear next steps and no admin work." },
+      { who: "The director of a program", need: "See which of 10 to 30 teams are on track, and coach the ones falling behind." },
+    ],
+    nots: [
+      { title: "A contact database", detail: "It looks people up on public pages and connects to the databases a team already pays for." },
+      { title: "A mass email tool", detail: "Emails go from the person's own mailbox, one at a time, with daily limits." },
+      { title: "A bot in your meeting", detail: "It works from a recording or a transcript. It never joins the call as a participant." },
+    ],
+    measures: {
+      lead: "These are the targets set for the first pilot. They are goals, not results.",
+      items: [
+        "More than 5 hours saved per team each week.",
+        "More than 80% of interviews end with notes a person accepted.",
+        "More hypotheses with evidence on both sides, so teams are testing and not just confirming.",
+      ],
+    },
+  },
   decisions: {
     title: "Four calls that shaped it",
     lead: "An agent that emails strangers for you is only useful if you trust it. These are the calls that decide how much it does alone.",
@@ -65,6 +90,46 @@ const scout: CaseStudy = {
         chose: "Claude Haiku, picked by running both models through the same evals.",
         over: "Claude Sonnet.",
         why: "It scored 4.77 out of 5, nearly the same, at about 14 times less cost.",
+      },
+    ],
+  },
+  system: {
+    title: "A loop that can stop and pick up again",
+    lead: "A mission can run for weeks across email, calendars and AI models, and any of them can fail. So it moves in small steps, and each one starts by checking what's already true.",
+    loop: [
+      { title: "Check what changed", detail: "Read new replies, bookings, bounces and opt-outs before doing anything else." },
+      { title: "See if it's done", detail: "Stop when the goal is met or the deadline has passed. Follow-ups stop with it." },
+      { title: "Find more people", detail: "Search only when fewer than five people are waiting for each interview still to book." },
+      { title: "Look up and draft", detail: "Find a work email, check it, and write a first email for each person." },
+      { title: "Review the batch", detail: "Edit, untick or approve everyone in one place. The mailbox owner can switch this off for addresses Scout has found or verified.", person: true },
+      { title: "Send and follow up", detail: "Send about one email every five minutes. A reply stops the follow-ups." },
+    ],
+    risks: [
+      { risk: "The same job arrives twice", design: "A job is claimed with a single database update, and a mission is locked for 10 minutes while it runs. The second copy finds the work taken and does nothing." },
+      { risk: "A search or AI provider goes down", design: "Five failures in a row pause it for 10 minutes and the next one in line takes over. Failed jobs retry after 30 seconds, then 2, 8 and 32 minutes." },
+      { risk: "The model returns something broken", design: "Answers that Scout's code reads are checked against a schema. A bad one gets a single repair, then the next model tries. After five calls it stops and says why." },
+      { risk: "The agent sends too much", design: "Each person can send 20 emails a day and each team 60, at least a minute apart. Someone who never replies gets four at most. Missions also cap people, searches and model calls." },
+      { risk: "One team sees another team's data", design: "Queries go through a layer that adds the team to every one. A lint rule blocks going around it, and a test suite checks every route." },
+      { risk: "A web page tries to steer the agent", design: "The agent has a narrow job and refuses the rest. Every person it suggests has to point to a real search result." },
+    ],
+  },
+  lessons: {
+    title: "What broke, and what I changed",
+    items: [
+      {
+        title: "My tests took down the chat",
+        happened: "One night of eval runs in November used up the day's free AI allowance. Production shared it, so Scout's chat had nothing left until the reset.",
+        changed: "Evals run on their own account. The runner checks what's been used before its first call, and refuses to start if it can't tell.",
+      },
+      {
+        title: "Too many optional fields",
+        happened: "The chat router's answer had 20 optional fields. Claude took so long to prepare that format that requests timed out at 30 seconds.",
+        changed: "Every field is now required, and an empty one means it wasn't given.",
+      },
+      {
+        title: "Counting the wrong thing",
+        happened: "Progress was the number of interviews a team had held.",
+        changed: "Progress is now the number of hypotheses settled. Each meeting counts once, for or against.",
       },
     ],
   },
@@ -105,7 +170,7 @@ const scout: CaseStudy = {
           alt: "On autopilot, never out of your hands: four promises on a dark green panel, nothing goes out without you, consent comes first, not used for training, and your inbox, your limits",
           w: 1505,
           h: 812,
-          caption: "The rules, stated plainly. Each one is enforced in code, not just written on the page.",
+          caption: "The rules, stated plainly on the landing page.",
         },
       ],
     },
@@ -221,7 +286,7 @@ const scout: CaseStudy = {
 const fred: CaseStudy = {
   slug: "fred",
   title: "FRED",
-  tagline: "Spatial agents for bioenergy optimization that show their work.",
+  tagline: "The AI analyst that shows its math.",
   description:
     "How FRED's frontend makes an AI agent's work visible: landing page, design system, map workspace, streaming run log, performance and the retrieval architecture underneath.",
   domain: "biofred.us",
@@ -247,6 +312,23 @@ const fred: CaseStudy = {
     { value: "2", label: "themes from one set of color tokens" },
     { value: "7.2", unit: "s", label: "example run, streamed step by step" },
   ],
+  product: {
+    title: "A form can't guess the next question",
+    paragraphs: [
+      "Someone asks where to put a 25 MW plant near Quincy, using wood with a low fire risk. That one question holds a place, a size, a technology and a preference. The next question holds four different things, and the one after it only makes sense because of the first two.",
+      "A form has to decide in advance which combinations exist. FRED picks its next step from what was asked and what the last step found. The cost is a slower run that can take a different route each time, so every step has to be on screen.",
+    ],
+    users: [
+      { who: "The planner comparing sites", need: "Ask in plain words, then change the radius or the forest treatment and see what moves." },
+      { who: "The person who has to trust the number", need: "See which step produced each figure, with its inputs and its timing." },
+      { who: "The colleague who gets the report", need: "Open a saved run, read the whole transcript, and export it." },
+    ],
+    nots: [
+      { title: "A chatbot that guesses numbers", detail: "Models and spatial queries work out the figures first. The language model writes after that." },
+      { title: "Engineering or investment advice", detail: "The terms say it plainly: results are for screening, not for a final decision." },
+      { title: "A black box", detail: "If a step ran, you can see it." },
+    ],
+  },
   decisions: {
     title: "Three calls that shaped it",
     lead: "The hard part was making an agent's answer something a planner could check.",
@@ -268,6 +350,46 @@ const fred: CaseStudy = {
         chose: "Map cell ids reach the model as numbered options.",
         over: "Prompt rules telling it not to repeat raw ids.",
         why: "A model repeats what it's given. If it never sees an id, it can't print one.",
+      },
+    ],
+  },
+  system: {
+    title: "Let the model choose, but not everything",
+    lead: "The model decides what a question needs. The steps that must happen in order are fixed in code, so it can't skip one.",
+    loop: [
+      { title: "Find the place", detail: "Turn a place name into coordinates." },
+      { title: "Size the demand", detail: "Turn megawatts and a technology into tons of wood a year." },
+      { title: "Search outward", detail: "Widen the radius until there's enough wood to meet the demand." },
+      { title: "Gather the forest data", detail: "Pull every forest cluster inside that radius. This step is never skipped." },
+      { title: "Build the supply curve", detail: "Weigh cost against fire risk for the wood it found." },
+      { title: "Ask what if", detail: "Change one thing and keep what's already known, like the demand or the radius.", person: true },
+    ],
+    risks: [
+      { risk: "A run crashes halfway", design: "Progress is saved after every step, so finished work isn't thrown away or paid for twice." },
+      { risk: "The model keeps calling tools", design: "A turn stops after ten rounds." },
+      { risk: "The map shows the last question's data", design: "Saved forest data is reused only when the site, radius, treatment and filters all match." },
+      { risk: "One account sees another's results", design: "Cached results are kept per account. Only answers built from public inputs are shared." },
+      { risk: "An error message gives something away", design: "The model sees only the type of error. The details go to the log, because anything the model reads it can repeat." },
+      { risk: "The conversation history gets damaged", design: "A missing half of a tool call is repaired before the next request, so the turn still goes through." },
+    ],
+  },
+  lessons: {
+    title: "What broke, and what changed",
+    items: [
+      {
+        title: "Confident numbers, empty map",
+        happened: "The order of steps lived in the prompt, so the model could skip fetching the forest data. The answer looked fine and the map beside it was blank.",
+        changed: "The order moved into code. Three paragraphs of the prompt existed only to talk the model out of skipping.",
+      },
+      {
+        title: "One crash lost the whole turn",
+        happened: "The transcript was saved once, at the end. A crash after four tool calls threw away all four, and the retry ran the same database queries again.",
+        changed: "Each step is saved to Postgres as it finishes. If that store is down, FRED still answers.",
+      },
+      {
+        title: "The model was retired",
+        happened: "In June, chat started failing because the model version it called no longer existed.",
+        changed: "It moved to a current version, with a default that's safe to deploy.",
       },
     ],
   },
@@ -394,7 +516,6 @@ const fred: CaseStudy = {
     ],
     decisions: [
       { title: "Code split by route", detail: "The landing page ships one script. The map and chat, about 134 KB more, load only when someone opens the app." },
-      { title: "Streaming states", detail: "Steps appear as they finish, each with its inputs, output and time, so a multi-second run never looks frozen." },
       { title: "Runs you can resume", detail: "Every run is saved as a transcript that reopens in the workspace and exports to Markdown or JSON." },
     ],
     chips: ["React", "TypeScript", "Tailwind CSS", "Leaflet", "Server-sent events", "Sanity", "FastAPI", "Redis", "PostGIS", "H3", "Google Cloud"],
@@ -466,7 +587,7 @@ const reaktr: CaseStudy = {
   slug: "reaktr",
   title: "reaktr",
   titleSuffix: ".cc",
-  tagline: "Cost analytics for cultivated food, with an AI copilot built in.",
+  tagline: "Mission control for cultivated meat.",
   description:
     "How reaktr turns a lab's cost model for cultivated meat into a dashboard anyone can tune, share by link and question in plain English.",
   domain: "reaktr.cc",
@@ -493,6 +614,23 @@ const reaktr: CaseStudy = {
     { value: "7", label: "cost categories, each with its own chart" },
     { value: "$26.73", label: "per kg for the 105,000 L baseline", accent: true },
   ],
+  product: {
+    title: "A good model that was hard to hand around",
+    paragraphs: [
+      "The lab can work out what cultivated meat would cost to make. The answer depends on the reactor, how fast the cells double, how dense they grow, and the price of media, labor and power. Change one and the rest of the picture moves.",
+      "That's hard to show someone in a table. reaktr puts the inputs beside the results, so a reader can change a price and watch the cost per kilogram move. Then they can send that exact setup to someone else.",
+    ],
+    users: [
+      { who: "The researcher", need: "Compare reactors on the same terms, and take the tables and charts into a paper." },
+      { who: "The investor", need: "See what drives the cost without learning bioprocess engineering first." },
+      { who: "The person in industry", need: "Put in their own prices for power, media and labor." },
+    ],
+    nots: [
+      { title: "A free-form simulator", detail: "You can only pick combinations the lab has worked out. It doesn't fill in the gaps between them." },
+      { title: "A place that stores your work", detail: "Setups live in the link, not in an account." },
+      { title: "Open to everyone by default", detail: "Access is by request, through a personal link that expires." },
+    ],
+  },
   decisions: {
     title: "Three calls that shaped it",
     lead: "It has to work for readers who aren't bioprocess engineers, and results have to travel.",
@@ -517,15 +655,47 @@ const reaktr: CaseStudy = {
       },
     ],
   },
+  system: {
+    title: "The whole tool runs in the browser",
+    lead: "The dashboard is a set of static files. There's no server to do the math, so everything it needs ships with the page.",
+    loop: [
+      { title: "Pick a reactor", detail: "Choose one of four, from 105,000 to 262,000 liters.", person: true },
+      { title: "Narrow the choices", detail: "Show only the doubling times and cell densities that exist for that reactor." },
+      { title: "Load the lab's figures", detail: "Each of the 60 setups carries its own yield, energy use, labor hours and capital costs." },
+      { title: "Change a price", detail: "Media, labor, power, steam, water, tax rate or project length.", person: true },
+      { title: "Work out the cost again", detail: "Operating cost, capital cost and cost per kilogram update together, with every chart and table." },
+      { title: "Pass it on", detail: "Copy a link, or download the full report with its process diagram.", person: true },
+    ],
+    risks: [
+      { risk: "A link is damaged", design: "If the saved inputs can't be read, the page opens on the lab's base case." },
+      { risk: "A link names a reactor that isn't there", design: "It's ignored, and the default reactor loads." },
+      { risk: "The person opening it has no access", design: "The sender can choose to include their access in the link, with a warning about what that does." },
+      { risk: "A personal link runs out", design: "The dashboard checks it on load and every hour, and sends people back to the request page." },
+      { risk: "The lab changes a default price", design: "This one isn't handled. A link holds only what you changed, so an old link picks up the new default." },
+    ],
+  },
+  lessons: {
+    title: "What I got wrong first",
+    items: [
+      {
+        title: "An API with nowhere to run",
+        happened: "The access form had its own API route inside the app. The dashboard is static files on GitHub Pages, so there was no server to run it.",
+        changed: "I took the route out the same day. The form now posts to a service outside the app.",
+      },
+      {
+        title: "One slider for all labor",
+        happened: "Labor cost was a single percentage, up or down, with two charts of its own.",
+        changed: "Upstream and downstream operators now have their own hourly rates. A table shows the hours and the cost, and the two charts are gone.",
+      },
+    ],
+  },
   ownership: {
     heading: "What I built",
     intro:
       "Every screen and service on this page is my work. I also ran the project for a team of three researchers in Jira.",
     rows: [
       { area: "Product and brand", detail: "The CultiVision product and its rebrand to reaktr." },
-      { area: "Landing page", detail: "The redesign, with live analytics previews and the Wiz demo." },
       { area: "Dashboard", detail: "Parameters panel, result cards, OPEX and CAPEX charts including the nested doughnut, and the process flow diagrams." },
-      { area: "Sharing and export", detail: "Share links that carry the whole configuration, chart and table downloads, CSV export and the full report." },
       { area: "Access control", detail: "The request form, email verification and expiring personal links." },
       { area: "Wiz", detail: "The retrieval-augmented assistant, its streaming API and the chat interface." },
     ],
@@ -533,7 +703,7 @@ const reaktr: CaseStudy = {
   chapters: [
     {
       title: "Show the numbers, not stock art",
-      lead: "Every section of the redesigned landing page is built from the dashboard's real output, so a visitor sees the product before asking for access.",
+      lead: "The redesign, section by section.",
       shots: [
         {
           src: `${REAKTR_IMG}/features.jpg`,
@@ -724,7 +894,7 @@ const RESVIEW_IMG = "/images/case-studies/resview";
 const resview: CaseStudy = {
   slug: "resview",
   title: "ResView",
-  tagline: "Byzantine consensus you can watch, one message at a time.",
+  tagline: "Watch a blockchain make up its mind.",
   description:
     "How ResView turns PBFT consensus in Apache ResilientDB into an animated graph you can inspect: D3 message flows, faulty replicas, a no-primary mode, message-timing charts and a teaching landing page.",
   domain: "aunsh.medium.com",
@@ -752,6 +922,23 @@ const resview: CaseStudy = {
     { value: "316", label: "of the repo's 385 commits are mine" },
     { value: "300+", label: "students in UC Davis courses", accent: true },
   ],
+  product: {
+    title: "You can't see a vote",
+    paragraphs: [
+      "In PBFT, a group of computers agrees on a transaction by sending each other rounds of messages. It still works when one in four is broken or lying. Most people meet it as a static diagram of crossing arrows, which shows who sends to whom but not when.",
+      "The timing is the part worth seeing. ResView takes a real transaction from ResilientDB and plays its messages back in order. You can slow it down, replay it, or make a replica faulty and watch what goes missing.",
+    ],
+    users: [
+      { who: "The student", need: "See the five phases happen, instead of memorizing them." },
+      { who: "The teacher", need: "Show a normal round, then a faulty replica, then a round with no primary." },
+      { who: "The ResilientDB developer", need: "Check which replica was slow, using times from their own cluster." },
+    ],
+    nots: [
+      { title: "A simulation", detail: "With a cluster running, it draws rounds that really happened. Without one, it shows recorded samples." },
+      { title: "A monitoring tool", detail: "It explains one transaction at a time. It doesn't watch a system in production." },
+      { title: "A general blockchain viewer", detail: "It does one protocol, on one system." },
+    ],
+  },
   decisions: {
     title: "Three calls that shaped it",
     lead: "It's a teaching tool, so it has to work in a classroom and stay readable.",
@@ -776,6 +963,40 @@ const resview: CaseStudy = {
       },
     ],
   },
+  system: {
+    title: "Four partial stories, one picture",
+    lead: "No replica sees everything. Each one reports its own side of a transaction, and the app has to turn four reports into one round.",
+    loop: [
+      { title: "Ask every replica", detail: "Four requests at once, every 20 seconds." },
+      { title: "Merge by transaction", detail: "Reports with the same transaction number become one round." },
+      { title: "Find the primary", detail: "It's the replica whose own id matches the primary's id." },
+      { title: "Work out who's missing", detail: "A replica with no report for that transaction is drawn as faulty." },
+      { title: "Pick a round", detail: "Choose any transaction from the table, and a speed.", person: true },
+      { title: "Lay it out and play it", detail: "Plain functions place every line. D3 only draws them." },
+    ],
+    risks: [
+      { risk: "No cluster is running", design: "Six sample transactions are loaded from the start." },
+      { risk: "One replica doesn't answer", design: "Each request fails on its own, so the other three still draw." },
+      { risk: "There's no primary", design: "The round gets its own layout, where every healthy replica broadcasts." },
+      { risk: "The chosen transaction isn't there", design: "The first one in the list plays instead of an empty graph." },
+      { risk: "The window changes size", design: "The layout runs again and the round is redrawn to fit." },
+    ],
+  },
+  lessons: {
+    title: "What the first version got wrong",
+    items: [
+      {
+        title: "It assumed there was a primary",
+        happened: "The first layout started every round at the primary. When a round didn't have one, there was no starting point to draw from.",
+        changed: "Rounds with no primary got their own path through the layout, and a badge that says why they look different.",
+      },
+      {
+        title: "Live sockets were more than it needed",
+        happened: "The 2023 version streamed data over WebSockets, and keeping the connection alive across pages caused trouble.",
+        changed: "In the 2024 version, Saipranav's feed asks each replica for its data instead. A finished round doesn't change, so a short wait costs nothing.",
+      },
+    ],
+  },
   ownership: {
     heading: "What I built",
     intro:
@@ -783,7 +1004,6 @@ const resview: CaseStudy = {
     rows: [
       { area: "Consensus graph", detail: "The D3 graph: each message path fades in, then a dot travels it, phase by phase, with the primary and faulty replicas labelled." },
       { area: "Playback", detail: "Play, clear and three speeds, each with its own phase timings." },
-      { area: "Fault modes", detail: "Faulty replicas drawn sending no prepare, commit or reply, and a no-primary mode where every healthy replica broadcasts." },
       { area: "Dashboard", detail: "Sidebar status, overview and analytics panels, message-timing charts that open full size, and a transaction table that replays a round on click." },
       { area: "Landing page", detail: "A PBFT explainer, light and dark themes, and the team page." },
       { area: "Delivery", detail: "Ticketed branches and 64 merged pull requests across the 2024 and 2025 releases." },
@@ -878,7 +1098,7 @@ const resview: CaseStudy = {
   ],
   mobile: {
     title: "Desktop only, on purpose",
-    lead: "Five phases across and five rows down need the full width to stay readable, so phones get a short note pointing to a laptop instead of a squeezed graph. A phone layout is first on the list below.",
+    lead: "This is the note phones get. A phone layout is first on the list below.",
     shots: [
       { src: `${RESVIEW_IMG}/m-gate.jpg`, alt: "ResView on a phone: the logo and the message ResView is available only on desktops, Macs and PCs", w: 764, h: 1301, caption: "Phones" },
     ],
@@ -899,7 +1119,6 @@ const resview: CaseStudy = {
     ],
     notes: [
       "Each phase keeps its color in the graph and the explainer; the timing charts color by replica instead.",
-      "The light theme swaps in darker versions of the five phase colors instead of reusing the dark ones.",
       "The theme is saved locally and set as data-theme on the page, which Tailwind's dark variant reads.",
     ],
   },
@@ -912,7 +1131,6 @@ const resview: CaseStudy = {
       { kicker: "Draw", title: "D3 on stacked SVGs", detail: "D3 draws on four stacked SVG layers, staggering each phase's messages, so a round plays back in order at any of three speeds." },
     ],
     decisions: [
-      { title: "Math apart from drawing", detail: "Layout lives in plain functions and D3 only renders, so a replay, resize or speed change just reruns the layout and redraws." },
       { title: "Small contexts", detail: "Five React contexts composed into one provider, so each panel reads only what it needs, with no props passed through every layer." },
     ],
     chips: ["React", "D3.js", "Nivo", "Tailwind CSS", "React Router", "Axios", "Apache ResilientDB"],
@@ -957,7 +1175,7 @@ const FRREDSS_IMG = "/images/case-studies/frredss";
 const frredss: CaseStudy = {
   slug: "frredss",
   title: "FRREDSS",
-  tagline: "Siting biomass power plants across California, from a map.",
+  tagline: "Plan California's next biomass plant from a map.",
   description:
     "How FRREDSS went from a single map page nobody had touched in two years to a routed app with saved, shareable runs, a new landing page and live map layers, plus the pipeline that loads its data.",
   domain: "forestdss.ucdavis.edu",
@@ -984,6 +1202,23 @@ const frredss: CaseStudy = {
     { value: "11", label: "map layers, from fire hazard zones to sawmills" },
     { value: "4", label: "major upgrades in one rebuild: React, Leaflet, Router and TypeScript" },
   ],
+  product: {
+    title: "Is there enough wood near here?",
+    paragraphs: [
+      "CAL FIRE counted more than 147 million dead trees in California between 2010 and 2018. That wood is a fire risk, and it could also make power. Whether it's worth moving depends on where the plant is, how steep the land is, how far the trucks drive and how the wood is cut.",
+      "The first version of FRREDSS answered that for the Sierra Nevada only. Version 2 covers the whole state, with forest estimates for 2025 and 2030. The desktop mapping tools that could do similar work need licenses and training, so this one had to open in a browser.",
+    ],
+    users: [
+      { who: "The policymaker", need: "Compare places and treatments before backing one." },
+      { who: "The energy developer", need: "Check supply, delivered cost and emissions for a site early on." },
+      { who: "The researcher", need: "Run the published models without setting them up, and export the results." },
+    ],
+    nots: [
+      { title: "The basis for an investment", detail: "The user guide says so: these are early estimates, and no one should invest on them alone." },
+      { title: "Something you sign up for", detail: "Anyone can run a model. There's no account." },
+      { title: "A desktop mapping package", detail: "One question, one map, no license." },
+    ],
+  },
   decisions: {
     title: "Three calls that shaped it",
     lead: "The models already worked. The app around them made runs hard to keep and hard to share.",
@@ -1008,6 +1243,40 @@ const frredss: CaseStudy = {
       },
     ],
   },
+  system: {
+    title: "Twenty years, one year at a time",
+    lead: "A plant needs wood every year, and a stand that's been cut can't be cut again next year. So each year has to know what the years before it used.",
+    loop: [
+      { title: "Pick a site", detail: "Click the map or search for a place, then set the inputs.", person: true },
+      { title: "Size the plant", detail: "One call works out how much wood the plant needs each year." },
+      { title: "Search for wood", detail: "Start from last year's radius and widen it a kilometer at a time." },
+      { title: "Skip what's used", detail: "Leave out every cluster cut in an earlier year, and any that failed." },
+      { title: "Raise the prices", detail: "Diesel, wages and oil go up with inflation, year by year." },
+      { title: "Add it to the map", detail: "Draw the year's clusters, update the cost of power, and start the next year." },
+    ],
+    risks: [
+      { risk: "There isn't enough wood nearby", design: "The run stops and says that's the likely reason, with a way to contact the team." },
+      { risk: "One cluster can't be costed", design: "It's set aside, drawn in its own layer and left out of later years. The run keeps going." },
+      { risk: "Someone closes the tab mid-run", design: "The browser asks first." },
+      { risk: "Saving the link fails", design: "The run carries on without one." },
+      { risk: "A data load stops partway", design: "Finished files are moved aside, so a rerun picks up at the next one." },
+    ],
+  },
+  lessons: {
+    title: "What I took out, and what broke later",
+    items: [
+      {
+        title: "Nobody needed an account",
+        happened: "I spent my first weeks on register and login pages, a dashboard of saved models and an Auth0 setup.",
+        changed: "I removed all of it that August. People save a run by filling in a short form and getting a link.",
+      },
+      {
+        title: "One key could blank the map",
+        happened: "The base map needed a Mapbox token. It lapsed, and the live site's map went blank.",
+        changed: "In December 2026, Scott Kirkland moved it to USGS maps, which don't need a token. The map is back.",
+      },
+    ],
+  },
   ownership: {
     heading: "What I shipped",
     intro:
@@ -1017,7 +1286,6 @@ const frredss: CaseStudy = {
       { area: "Landing page", detail: "A home page with the models, the publications and the app's features, plus analytics." },
       { area: "Saved runs", detail: "A save flow that collects user details, stores the run and returns a short link that reopens it with every input in place, front end and API." },
       { area: "Map", detail: "Place search, new sources for the fire hazard and substation layers, two new layers, and a legend tied to the map." },
-      { area: "Safety rails", detail: "A warning before leaving a running model, validated forms, and Jest for tests." },
       { area: "Data", detail: "Scripts that split statewide data by county and bulk-load it into PostgreSQL with COPY, alongside a batch job on the campus cluster that prepares the clusters." },
     ],
   },
@@ -1060,7 +1328,7 @@ const frredss: CaseStudy = {
           w: 1560,
           h: 784,
           domain: "forestdss.ucdavis.edu/pages/model",
-          caption: "Model setup. The base map here is a stand-in: the live site's Mapbox token has lapsed, which is first on the list below.",
+          caption: "Model setup. The base map here is a stand-in, captured before the live site moved to USGS maps.",
         },
         {
           src: `${FRREDSS_IMG}/layers.jpg`,
@@ -1114,7 +1382,6 @@ const frredss: CaseStudy = {
     note: "Lines 614 to 640, unedited apart from indentation.",
   },
   next: [
-    "Renew the Mapbox token, or move the base map to tiles that don't expire, so the map isn't blank.",
     "Find why a default run times out on the per-year call, and show progress year by year while it works.",
     "Store cluster centers as geometry with a spatial index and filter the radius in SQL, instead of a box in SQL and a radius in Node.",
     "Serve the substation layer from the app instead of a personal GitHub repo.",
@@ -1131,7 +1398,7 @@ const portfolio: CaseStudy = {
   slug: "portfolio",
   title: "aun",
   titleSuffix: ".sh",
-  tagline: "This site, explained by this site.",
+  tagline: "My whole career, built as a landscape.",
   description:
     "How aun.sh is built: a WebGL landscape with my projects and career trail on it, a loading screen generated from the same land, scroll motion that stays out of the way, and the numbers.",
   domain: "aun.sh",
@@ -1158,6 +1425,23 @@ const portfolio: CaseStudy = {
     { value: "0", label: "3D libraries. The terrain is raw WebGL2" },
     { value: "1", label: "noise function behind the hero, the loader, the pins and the trail", accent: true },
   ],
+  product: {
+    title: "Two visitors, one page",
+    paragraphs: [
+      "Some people open a portfolio with a minute to spare and a list of things to check. Others want to look around. Most sites pick one. A plain list is quick and easy to forget. A big 3D scene is memorable and slow.",
+      "This one tries to do both. The landscape is the way in, and everything under it is a normal page: projects, jobs, papers and contact, in plain text. If the landscape never loads, the page still works.",
+    ],
+    users: [
+      { who: "Someone hiring, in a hurry", need: "Jobs, tools and education in three columns, and a résumé link in the header." },
+      { who: "Someone who likes looking around", need: "Pins to open, a hill that follows the pointer, and side projects between them." },
+      { who: "Someone who doesn't want motion", need: "The same content, holding still." },
+    ],
+    nots: [
+      { title: "A page that waits for 3D", detail: "The words don't depend on the terrain." },
+      { title: "A game", detail: "You can't get lost, and nothing is hidden behind a puzzle." },
+      { title: "A template", detail: "The land, the loader and the logo were made for it." },
+    ],
+  },
   decisions: {
     title: "Three things I threw out",
     lead: "The hero went through a lot of drafts. These three changed it the most.",
@@ -1182,19 +1466,49 @@ const portfolio: CaseStudy = {
       },
     ],
   },
+  system: {
+    title: "One landscape, drawn three ways",
+    lead: "The loader, the terrain and the pins are separate pieces of code. They line up because they all read their heights from the same noise function.",
+    loop: [
+      { title: "Survey the land ahead of time", detail: "A script turns the noise into a contour map and saves it as one SVG." },
+      { title: "Show the map first", detail: "CSS animates it before any JavaScript arrives, on the first visit only." },
+      { title: "Draw the terrain", detail: "The graphics card lifts a grid with the same noise." },
+      { title: "Place the work", detail: "Each frame, pins and the trail are put back on the ground by a copy of the noise in JavaScript." },
+      { title: "Move the pointer", detail: "A hill rises under it, and the pins ride up with the land.", person: true },
+      { title: "Stop when no one's looking", detail: "Drawing pauses when the hero is off screen or the tab is in the background." },
+    ],
+    risks: [
+      { risk: "The JavaScript is slow", design: "The loader and its counter are only CSS, so they run without it." },
+      { risk: "The graphics card drops out", design: "Drawing stops, the pins hide, and flat contour lines show through." },
+      { risk: "The phone is modest", design: "It gets about a third of the grid points and fewer pixels." },
+      { risk: "Someone has motion turned off", design: "The loader is skipped, the land is drawn still, and the scroll effects never start." },
+      { risk: "Someone comes back to the home page", design: "The intro has already played, so it doesn't play again." },
+    ],
+  },
+  lessons: {
+    title: "Bugs worth remembering",
+    items: [
+      {
+        title: "The loader that never left",
+        happened: "It faded out but stayed on top of the page, invisible. The animation could stop at 0.99999 of the way, which still counts as visible.",
+        changed: "It's now hidden for the whole last step, and clicks pass through it either way.",
+      },
+      {
+        title: "A canvas only gets one life",
+        happened: "My cleanup code shut down the graphics context. In development the page mounts twice, so the second time it got a dead one and drew nothing.",
+        changed: "Cleanup leaves the context alone. If the graphics card drops it, the flat map takes over.",
+      },
+    ],
+  },
   ownership: {
     heading: "What I made",
     intro: "All of it, design to deploy. The hero alone went through more drafts than I'll admit to.",
     rows: [
       { area: "Terrain", detail: "A WebGL2 landscape: a grid lifted by simplex noise, contour lines drawn from height, and a hill that rises under the pointer." },
       { area: "Pins and trail", detail: "Projects as pins and jobs as stops, kept on the ground by the camera. The trail is an SVG switchback cast onto the land, so it rides the hills." },
-      { area: "Side projects", detail: "Smaller work as quiet dots between the pins, each with a tooltip. The cursor says Go over anything you can open." },
       { area: "Logo", detail: "An Archivo \"a\" with an orange pin on its shoulder: the favicon, the app icons, and the header, where the name folds into it." },
-      { area: "Loading screen", detail: "A survey map of the same land, an SVG animated with CSS, that tips back into the 3D hero." },
       { area: "Motion", detail: "Smooth scrolling, headings that rise line by line, stacking project cards and a custom cursor, all skipped under reduced motion." },
-      { area: "Case studies", detail: "These pages, with captures and numbers measured from the real products." },
       { area: "Search and sharing", detail: "Structured data for the person, the site and each case study, plus a share card drawn as a miniature of the hero." },
-      { area: "Words", detail: "The copy and the jokes. The contour lines are 10 m of scope creep each." },
     ],
   },
   chapters: [
@@ -1334,7 +1648,6 @@ const portfolio: CaseStudy = {
     ],
     decisions: [
       { title: "One noise, four uses", detail: "The shader, the pin placement, the trail and the loader's contour map share one simplex noise, so the map you see first is the land you arrive on." },
-      { title: "Keep the GPU cheap", detail: "The canvas pauses offscreen and in background tabs, caps pixel density and draws a lighter mesh on phones." },
       { title: "An image, not markup", detail: "The loader's 142 contour lines ship as one animated SVG file, which keeps them out of the HTML and the hydration payload." },
     ],
     chips: ["Next.js 15", "React 19", "TypeScript", "Tailwind CSS 4", "WebGL2", "GLSL", "SVG", "GSAP", "Lenis", "next/font", "next/og", "JSON-LD", "d3-contour", "Netlify"],
