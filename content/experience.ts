@@ -4,7 +4,7 @@ import type { ExperienceItem } from "./types";
 export const EXPERIENCE: ExperienceItem[] = [
   {
     name: "Scout",
-    position: "Technical Founder",
+    position: "Founding Engineer",
     duration: "Sep 2026 to Present",
     link: "https://okscout.io",
     summary: "AI outreach that finds people, books the calls and writes them up.",

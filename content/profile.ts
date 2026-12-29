@@ -8,7 +8,7 @@ export const PROFILE = {
   pitch: "Full-stack engineer. I build products end to end.",
   /** The aside under the pitch. */
   quip: "Yes, including the CSS.",
-  availability: "Open to full-stack and applied AI roles",
+  availability: "Open to frontend, design engineering and full-stack roles",
   tagline: "Fast interfaces, solid APIs, and infrastructure that stays up.",
   email: "aunsh.spb@gmail.com",
   avatar: "/images/asxPortfolio.jpeg",

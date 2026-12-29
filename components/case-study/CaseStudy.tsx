@@ -85,7 +85,7 @@ export default function CaseStudy({ study }: { study: Study }) {
           <div className="-mr-2 flex items-center gap-1">
             <CaseStudyMenu current={study.slug} />
             <Link
-              href="/#work"
+              href="/work"
               className="hidden min-h-11 items-center gap-1.5 px-3 text-[0.875rem] text-muted transition-colors hover:text-accent sm:inline-flex"
             >
               <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" />
@@ -176,27 +176,37 @@ export default function CaseStudy({ study }: { study: Study }) {
           </div>
         </Section>
 
-        {/* Ownership */}
-        <Section id="ownership" tint>
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
-            <div>
-              <Eyebrow>My part</Eyebrow>
-              <SectionTitle id="ownership">{study.ownership.heading}</SectionTitle>
-              <Lead>{study.ownership.intro}</Lead>
-            </div>
-            <dl className="border-t border-line">
-              {study.ownership.rows.map((r) => (
-                <div
-                  key={r.area}
-                  className="grid gap-1 border-b border-line py-4 sm:grid-cols-[180px_1fr] sm:gap-6"
-                >
-                  <dt className="font-mono text-[12.5px] text-[var(--cs-accent)]">{r.area}</dt>
-                  <dd className="text-[15.5px] leading-relaxed text-text">{r.detail}</dd>
-                </div>
+        {/* Decisions */}
+        {study.decisions && (
+          <Section id="decisions" tint>
+            <Reveal>
+              <Eyebrow>Decisions</Eyebrow>
+              <SectionTitle id="decisions">{study.decisions.title}</SectionTitle>
+              {study.decisions.lead && <Lead>{study.decisions.lead}</Lead>}
+            </Reveal>
+            <ol className="mt-10 border-t border-line-strong sm:mt-12">
+              {study.decisions.items.map((d) => (
+                <li key={d.title} className="cs-decision">
+                  <h3 className="cs-decision-title">{d.title}</h3>
+                  <dl className="cs-decision-body">
+                    <div>
+                      <dt>I chose</dt>
+                      <dd className="text-text">{d.chose}</dd>
+                    </div>
+                    <div>
+                      <dt>Instead of</dt>
+                      <dd className="text-muted">{d.over}</dd>
+                    </div>
+                    <div className="cs-decision-why">
+                      <dt>Because</dt>
+                      <dd className="text-text">{d.why}</dd>
+                    </div>
+                  </dl>
+                </li>
               ))}
-            </dl>
-          </div>
-        </Section>
+            </ol>
+          </Section>
+        )}
 
         {/* Chapters */}
         {study.chapters.map((c, ci) => {
@@ -240,6 +250,60 @@ export default function CaseStudy({ study }: { study: Study }) {
             </div>
           </Section>
         )}
+
+        {/* Applied AI */}
+        {study.ai && (
+        <Section id="ai">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-14">
+            <div>
+              <Reveal>
+                <Eyebrow>Applied AI</Eyebrow>
+                <SectionTitle id="ai">{study.ai.title}</SectionTitle>
+              </Reveal>
+              <div className="mt-6 space-y-4 text-[16px] leading-relaxed text-muted">
+                {study.ai.paragraphs.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+              {study.ai.stats && (
+                <ul className="mt-8 grid grid-cols-2 gap-3">
+                  {study.ai.stats.map((s) => (
+                    <li key={s.label} className="rounded-xl border border-line bg-surface p-4">
+                      <MetricValue m={s} size="md" />
+                      <p className="mt-2 text-[13px] text-muted">{s.label}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className="min-w-0 lg:pt-2">
+              <Shot shot={study.ai.shot} sizes={HALF} />
+            </div>
+          </div>
+        </Section>
+        )}
+
+        {/* Ownership */}
+        <Section id="ownership" tint={!!study.ai || !study.mobile}>
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
+            <div>
+              <Eyebrow>My part</Eyebrow>
+              <SectionTitle id="ownership">{study.ownership.heading}</SectionTitle>
+              <Lead>{study.ownership.intro}</Lead>
+            </div>
+            <dl className="border-t border-line">
+              {study.ownership.rows.map((r) => (
+                <div
+                  key={r.area}
+                  className="grid gap-1 border-b border-line py-4 sm:grid-cols-[180px_1fr] sm:gap-6"
+                >
+                  <dt className="font-mono text-[12.5px] text-[var(--cs-accent)]">{r.area}</dt>
+                  <dd className="text-[15.5px] leading-relaxed text-text">{r.detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </Section>
 
         {/* Design system */}
         <Section id="design">
@@ -330,6 +394,7 @@ export default function CaseStudy({ study }: { study: Study }) {
               </li>
             ))}
           </ol>
+          {study.tech.decisions.length > 0 && (
           <div
             className={`mt-8 grid gap-3 ${study.tech.decisions.length % 2 ? "md:grid-cols-3" : "md:grid-cols-2"}`}
           >
@@ -340,6 +405,7 @@ export default function CaseStudy({ study }: { study: Study }) {
               </div>
             ))}
           </div>
+          )}
           <ul className="mt-6 flex flex-wrap gap-2" aria-label="Stack">
             {study.tech.chips.map((c) => (
               <li
@@ -464,38 +530,6 @@ export default function CaseStudy({ study }: { study: Study }) {
           </Section>
         )}
 
-        {/* Applied AI */}
-        {study.ai && (
-        <Section id="ai">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-14">
-            <div>
-              <Reveal>
-                <Eyebrow>Applied AI</Eyebrow>
-                <SectionTitle id="ai">{study.ai.title}</SectionTitle>
-              </Reveal>
-              <div className="mt-6 space-y-4 text-[16px] leading-relaxed text-muted">
-                {study.ai.paragraphs.map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
-              </div>
-              {study.ai.stats && (
-                <ul className="mt-8 grid grid-cols-2 gap-3">
-                  {study.ai.stats.map((s) => (
-                    <li key={s.label} className="rounded-xl border border-line bg-surface p-4">
-                      <MetricValue m={s} size="md" />
-                      <p className="mt-2 text-[13px] text-muted">{s.label}</p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            <div className="min-w-0 lg:pt-2">
-              <Shot shot={study.ai.shot} sizes={HALF} />
-            </div>
-          </div>
-        </Section>
-        )}
-
         {/* Next */}
         <Section id="next" tint>
           <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
@@ -533,7 +567,7 @@ export default function CaseStudy({ study }: { study: Study }) {
               />
             </Link>
             <Link
-              href="/#work"
+              href="/work"
               className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm text-muted transition-colors hover:border-accent hover:text-accent"
             >
               All work

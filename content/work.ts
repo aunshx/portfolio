@@ -6,7 +6,7 @@ export const WORK: WorkItem[] = [
     id: 5,
     title: "Scout",
     description: "AI outreach that finds people, books the calls and writes them up.",
-    metric: { value: "4.5×", label: "the callbacks of cold outreach" },
+    metric: { value: "0", label: "emails sent before a person approves the batch" },
     shot: {
       base: "/images/home/scout-landing",
       widths: [800, 1500],

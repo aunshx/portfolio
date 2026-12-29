@@ -125,6 +125,12 @@ export type CaseStudy = {
   hero: Shot;
   summary: string;
   stats: Metric[];
+  /** The calls that shaped it: what was picked, over what, and why. */
+  decisions?: {
+    title: string;
+    lead?: string;
+    items: { title: string; chose: string; over: string; why: string }[];
+  };
   ownership: {
     heading: string;
     intro: string;

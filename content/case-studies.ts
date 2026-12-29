@@ -6,8 +6,8 @@ const REAKTR_IMG = "/images/case-studies/reaktr";
 const SCOUT_IMG = "/images/case-studies/scout";
 
 // Live site captures from desktop Chrome at 1505 x 812 and a 382 px phone at
-// 2x. The app shot is the meeting page on seeded demo data: the people and
-// companies in it are made up.
+// 2x. The app shots use made-up people and companies: the meeting page is on
+// seeded demo data, and names were swapped in the page before the review shot.
 const scout: CaseStudy = {
   slug: "scout",
   title: "Scout",
@@ -17,17 +17,18 @@ const scout: CaseStudy = {
   domain: "okscout.io",
   link: "https://okscout.io",
   meta: [
-    { label: "Role", value: "Technical founder. Designed and built all of it" },
+    { label: "Role", value: "Founding engineer. Designed and built all of it" },
     { label: "Stack", value: "React, TypeScript, Hono, Cloudflare Workers, D1" },
     { label: "Year", value: "2026. Live at okscout.io, in early access" },
     { label: "Origin", value: "Built for our own I-Corps interviews on FRED" },
   ],
   hero: {
-    src: `${SCOUT_IMG}/hero.jpg`,
-    alt: "Scout's landing page: the headline Your outreach, on autopilot, above a mission card for 15 calls with restaurant owners showing found, emailed, followed up, booked, held and written up counts",
-    w: 1505,
-    h: 812,
-    domain: "okscout.io",
+    src: `${SCOUT_IMG}/app-review.jpg`,
+    alt: "Scout's review screen: four suggested people as cards, each with a fit score, a sentence on why they fit, the reasons listed, a source link, and Reject and Accept buttons",
+    w: 1512,
+    h: 760,
+    domain: "app.okscout.io",
+    caption: "The review screen, with made-up people. Every suggestion shows its reasons and its source before anyone says yes.",
   },
   summary:
     "Customer discovery means talking to a lot of strangers, and most of the work is everything around the call. Scout takes a goal like 15 calls with restaurant owners by December, finds people who fit, emails them from your inbox, follows up, books the calls and writes up what was said against your hypotheses. You approve the list and the first email. It does the rest.",
@@ -37,48 +38,48 @@ const scout: CaseStudy = {
     { value: "1.0", unit: "s", label: "median chat turn on Claude Haiku" },
     { value: "0", label: "emails sent before a person approves the batch", accent: true },
   ],
+  decisions: {
+    title: "Four calls that shaped it",
+    lead: "An agent that emails strangers for you is only useful if you trust it. These are the calls that decide how much it does alone.",
+    items: [
+      {
+        title: "One review per batch",
+        chose: "People and their drafted emails arrive together, in one review.",
+        over: "Approving every person and every email separately.",
+        why: "The person stays in control without the review turning into the work Scout was meant to remove.",
+      },
+      {
+        title: "Search what they typed",
+        chose: "A plain ask like “find 10 product managers at Stripe” runs exactly as written. A vague one gets a single question.",
+        over: "Tying every search to a hypothesis first.",
+        why: "Someone who already knows who they want shouldn't have to set up a research plan to get names.",
+      },
+      {
+        title: "Say when it's stuck",
+        chose: "When a mission runs out of people, a card says so.",
+        over: "Letting the mission stall quietly.",
+        why: "An agent that goes silent looks the same as one that's working.",
+      },
+      {
+        title: "The smaller model for chat",
+        chose: "Claude Haiku, picked by running both models through the same evals.",
+        over: "Claude Sonnet.",
+        why: "It scored 4.77 out of 5, nearly the same, at about 14 times less cost.",
+      },
+    ],
+  },
   ownership: {
     heading: "What I built",
     intro: "All of it, from the first commit in October: the product, the agent, the website and the infrastructure.",
     rows: [
       { area: "Missions", detail: "The loop that finds, looks up, drafts, sends, follows up and books until the goal is met or the deadline passes." },
       { area: "Finding people", detail: "Planned web searches, a screen that scores each person out of 100 with reasons, and a source link on every suggestion." },
-      { area: "Email lookup", detail: "A waterfall from the person's own page to Hunter and Apollo, then mailbox checks before anything is sent." },
       { area: "Outreach", detail: "Sends from the person's own Gmail or Outlook, with sequences, reply handling and its own booking pages." },
       { area: "Meetings", detail: "Recording from Meet, Zoom, Fathom, Fireflies or a Chrome extension, transcription, then notes and evidence for each hypothesis." },
-      { area: "MCP server", detail: "Scout's data and tools inside Claude and ChatGPT, read and suggest only, on the same daily budget as the app." },
       { area: "Design", detail: "The Open air look for the app and the weather-toned website, both tested for contrast in light and dark." },
-      { area: "Evals", detail: "Routing, drafting, screening and grounding suites, judged by a stronger model, run before any prompt or model change ships." },
     ],
   },
   chapters: [
-    {
-      title: "A landing page that walks through one real week",
-      lead: "No feature grid. The page follows one mission from the goal to the write-up, so a visitor sees what Scout makes at each step.",
-      shots: [
-        {
-          src: `${SCOUT_IMG}/artifacts.jpg`,
-          alt: "Everything it makes along the way: a row of cards for a found person, a checked work email, an email sent from your inbox and a follow-up schedule",
-          w: 1505,
-          h: 812,
-          caption: "Everything it makes along the way. Each card is a thing you can use: a vetted name, a checked address, a sent email, a booked call.",
-        },
-        {
-          src: `${SCOUT_IMG}/timeline.jpg`,
-          alt: "You do four things. Scout does the rest: a week-long timeline with your steps in ochre and Scout's in green, including approving the first email",
-          w: 1505,
-          h: 812,
-          caption: "The week as a timeline. Your four steps and Scout's steps are told apart by color, and the cards fill in as you scroll.",
-        },
-        {
-          src: `${SCOUT_IMG}/use-cases.jpg`,
-          alt: "Whatever you need from people: tabs for customers, a job, a co-founder, investors and experts, showing a goal to get referred to climate startups in Denver with three scored people",
-          w: 1505,
-          h: 812,
-          caption: "One autopilot, five goals. The same loop finds customers, referrals, a co-founder, investors or experts.",
-        },
-      ],
-    },
     {
       kicker: "Product",
       title: "From a call to evidence you can check",
@@ -93,31 +94,57 @@ const scout: CaseStudy = {
           caption: "Meeting page, on demo data. Notes sit beside the transcript, any passage can be added as evidence, and consent to record is logged with who noted it.",
         },
         {
+          src: `${SCOUT_IMG}/app-needs-you.jpg`,
+          alt: "The Needs you page with nothing in it: a check mark, the line Nothing needs you right now, and a link to ask Scout for the next thing",
+          w: 1512,
+          h: 760,
+          caption: "Everything waiting on you sits in one place. When it's empty, it says so and offers the next step.",
+        },
+        {
           src: `${SCOUT_IMG}/trust.jpg`,
           alt: "On autopilot, never out of your hands: four promises on a dark green panel, nothing goes out without you, consent comes first, not used for training, and your inbox, your limits",
           w: 1505,
           h: 812,
           caption: "The rules, stated plainly. Each one is enforced in code, not just written on the page.",
         },
+      ],
+    },
+    {
+      kicker: "Landing page",
+      title: "A landing page that walks through one real week",
+      lead: "No feature grid. The page follows one mission from the goal to the write-up, so a visitor sees what Scout makes at each step.",
+      shots: [
         {
-          src: `${SCOUT_IMG}/pricing.jpg`,
-          alt: "Pricing: free for teams during early access, and a let's talk card for programs that run cohorts",
+          src: `${SCOUT_IMG}/hero.jpg`,
+          alt: "Scout's landing page: the headline Your outreach, on autopilot, above a mission card for 15 calls with restaurant owners",
           w: 1505,
           h: 812,
-          caption: "Free for teams during early access. Programs like I-Corps pay per cohort.",
+          domain: "okscout.io",
+        },
+        {
+          src: `${SCOUT_IMG}/artifacts.jpg`,
+          alt: "Everything it makes along the way: a row of cards for a found person, a checked work email, an email sent from your inbox and a follow-up schedule",
+          w: 1505,
+          h: 812,
+          caption: "Everything it makes along the way. Each card is a thing you can use: a vetted name, a checked address, a sent email, a booked call.",
+        },
+        {
+          src: `${SCOUT_IMG}/timeline.jpg`,
+          alt: "You do four things. Scout does the rest: a week-long timeline with your steps in ochre and Scout's in green, including approving the first email",
+          w: 1505,
+          h: 812,
+          caption: "The week as a timeline. Your four steps and Scout's steps are told apart by color, and the cards fill in as you scroll.",
         },
       ],
     },
   ],
   mobile: {
     title: "The same week at 382 pixels",
-    lead: "The hero puts the promise first and the mission card below. The timeline drops to one column with the rail on the left, and the feature tabs scroll sideways.",
+    lead: "The hero puts the promise first and the mission card below. The timeline drops to one column with the rail on the left.",
     shots: [
       { src: `${SCOUT_IMG}/m-hero.jpg`, alt: "Mobile landing hero: headline, the short description, the early access button and the top of the mission card", w: 764, h: 1568, caption: "Hero" },
       { src: `${SCOUT_IMG}/m-timeline.jpg`, alt: "Mobile timeline: set the goal, then Scout finds 42 people who fit, with a scored person card", w: 764, h: 1568, caption: "Timeline" },
       { src: `${SCOUT_IMG}/m-quote.jpg`, alt: "Mobile: a quote card tagged as supporting a hypothesis, then the heading Whatever you need from people", w: 764, h: 1568, caption: "Use cases" },
-      { src: `${SCOUT_IMG}/m-trust.jpg`, alt: "Mobile: On autopilot, never out of your hands, with the promises in one column", w: 764, h: 1568, caption: "Promises" },
-      { src: `${SCOUT_IMG}/m-pricing.jpg`, alt: "Mobile pricing: the free plan's list and button, then the programs card", w: 764, h: 1568, caption: "Pricing" },
     ],
   },
   design: {
@@ -148,7 +175,6 @@ const scout: CaseStudy = {
     notes: [
       "The app is a soft gray-green ground with white panels floating on it. Scout green marks what's current and what's next, and nothing else.",
       "Every color lives in one TypeScript file. The build writes it into the CSS, and a test checks contrast for both themes.",
-      "Tailwind's default colors, fonts, radii and shadows are switched off, so nothing off the palette can slip in.",
       "Motion is calm: things rise, lift and slide, and nothing moves under reduced motion.",
     ],
   },
@@ -161,11 +187,9 @@ const scout: CaseStudy = {
       { kicker: "Data", title: "D1 and R2", detail: "SQLite through Drizzle, one tenant per org, recordings in R2 until they're transcribed." },
     ],
     decisions: [
-      { title: "People stay in charge", detail: "Anything the AI changes stays a suggestion until someone accepts it. No email goes out before the batch review." },
       { title: "No invented people", detail: "Every suggestion cites a real search result, and every chip or number Scout offers comes from the project's own data." },
       { title: "A guard on every draft", detail: "Dashes, exclamation marks and emojis are scrubbed. Drafts that claim research or a track record the sender never gave are refused." },
       { title: "Sends from your inbox", detail: "Gmail or Outlook, at 20 a day per person with a gap between sends, so replies land in the thread you already use." },
-      { title: "A cheap model first", detail: "Workers AI handles most calls, Claude takes over when there's a key, and every paid call is metered and budgeted per day." },
     ],
     chips: ["React", "TypeScript", "Tailwind CSS", "Hono", "Cloudflare Workers", "D1", "Drizzle", "Queues", "R2", "Better Auth", "Workers AI", "Claude", "MCP"],
   },
@@ -174,11 +198,6 @@ const scout: CaseStudy = {
     paragraphs: [
       "A mission is a loop. Each tick it reconciles replies, bookings and bounces, finds more people if the pool runs low, drafts first emails, and opens one batch for review. Approved emails go out about one every five minutes, with follow-ups at four and seven days.",
       "Replies are sorted by a cheap model. A clear yes gets the booking link, a no stops the follow-ups, an out-of-office waits, and anything else becomes a card with a drafted answer.",
-      "Every change to a prompt or model runs against the evals first. Adding checks on the cheap model's output took it from 73% to 94% of cases, and grounding the chat in the project's own data took it from 1 of 12 cases to 16 of 16.",
-    ],
-    stats: [
-      { value: "4.77", label: "judged score for chat on Haiku, out of 5" },
-      { value: "14×", label: "cheaper than Sonnet for nearly the same score" },
     ],
     shot: {
       src: `${SCOUT_IMG}/hypotheses.jpg`,
@@ -228,6 +247,30 @@ const fred: CaseStudy = {
     { value: "2", label: "themes from one set of color tokens" },
     { value: "7.2", unit: "s", label: "example run, streamed step by step" },
   ],
+  decisions: {
+    title: "Three calls that shaped it",
+    lead: "The hard part was making an agent's answer something a planner could check.",
+    items: [
+      {
+        title: "An agent, with the steps on screen",
+        chose: "People ask in their own words, and every step streams in as it runs.",
+        over: "A long form with fixed fields.",
+        why: "Siting questions don't have a fixed shape, and the follow-up is usually the point. The price is a slower, less predictable run, so the screen has to show what's happening.",
+      },
+      {
+        title: "Control flow in code",
+        chose: "Four graph edges decide what runs next.",
+        over: "A 220-line prompt that asked the model to follow the order.",
+        why: "A run went from four round trips to the model down to one.",
+      },
+      {
+        title: "Keep internals away from the model",
+        chose: "Map cell ids reach the model as numbered options.",
+        over: "Prompt rules telling it not to repeat raw ids.",
+        why: "A model repeats what it's given. If it never sees an id, it can't print one.",
+      },
+    ],
+  },
   ownership: {
     heading: "What I shipped",
     intro:
@@ -450,6 +493,30 @@ const reaktr: CaseStudy = {
     { value: "7", label: "cost categories, each with its own chart" },
     { value: "$26.73", label: "per kg for the 105,000 L baseline", accent: true },
   ],
+  decisions: {
+    title: "Three calls that shaped it",
+    lead: "It has to work for readers who aren't bioprocess engineers, and results have to travel.",
+    items: [
+      {
+        title: "The link is the save file",
+        chose: "The whole setup is packed into the URL, with only the inputs that changed.",
+        over: "Accounts and a database of saved runs.",
+        why: "The dashboard is a static site. A colleague opens the link and sees the exact same analysis.",
+      },
+      {
+        title: "A chart inside a chart",
+        chose: "The outer ring shows the capital categories and the inner ring splits the largest one.",
+        over: "A single doughnut.",
+        why: "One slice takes 93%, so a single ring would say almost nothing.",
+      },
+      {
+        title: "Real output on the landing page",
+        chose: "Every section is built from what the dashboard produces.",
+        over: "Stock art.",
+        why: "Access is by request, so visitors should see the product before they ask.",
+      },
+    ],
+  },
   ownership: {
     heading: "What I built",
     intro:
@@ -567,7 +634,6 @@ const reaktr: CaseStudy = {
       { kicker: "Wiz", title: "Streaming assistant", detail: "Retrieval-augmented answers streamed back over its own API." },
     ],
     decisions: [
-      { title: "Share by URL", detail: "Only the inputs that differ from the defaults go into the link, so a shared URL stays short and opens the exact same analysis." },
       { title: "Export everything", detail: "Every chart and table has its own download, plus a full report, so the numbers can go straight into a slide or a paper." },
       { title: "Explain every term", detail: "Each cost line has an info tooltip, and each input shows its base case, for readers who aren't bioprocess engineers." },
     ],
@@ -686,6 +752,30 @@ const resview: CaseStudy = {
     { value: "316", label: "of the repo's 385 commits are mine" },
     { value: "300+", label: "students in UC Davis courses", accent: true },
   ],
+  decisions: {
+    title: "Three calls that shaped it",
+    lead: "It's a teaching tool, so it has to work in a classroom and stay readable.",
+    items: [
+      {
+        title: "It works with no cluster",
+        chose: "The app starts with six sample transactions and keeps them if the replicas can't be reached.",
+        over: "An empty screen until a cluster answers.",
+        why: "A student can learn from it without running four replicas.",
+      },
+      {
+        title: "Desktop only",
+        chose: "Phones get a short note that points to a laptop.",
+        over: "Squeezing the graph onto a small screen.",
+        why: "Five phases across and five rows down stop being readable at phone width.",
+      },
+      {
+        title: "A second set of phase colors",
+        chose: "The light theme has darker versions of all five.",
+        over: "Reusing the dark theme's colors.",
+        why: "The lines have to keep their contrast on a white background.",
+      },
+    ],
+  },
   ownership: {
     heading: "What I built",
     intro:
@@ -822,7 +912,6 @@ const resview: CaseStudy = {
       { kicker: "Draw", title: "D3 on stacked SVGs", detail: "D3 draws on four stacked SVG layers, staggering each phase's messages, so a round plays back in order at any of three speeds." },
     ],
     decisions: [
-      { title: "Works without a cluster", detail: "The app starts with six sample transactions and keeps them if the replicas can't be reached, so it teaches even offline." },
       { title: "Math apart from drawing", detail: "Layout lives in plain functions and D3 only renders, so a replay, resize or speed change just reruns the layout and redraws." },
       { title: "Small contexts", detail: "Five React contexts composed into one provider, so each panel reads only what it needs, with no props passed through every layer." },
     ],
@@ -895,6 +984,30 @@ const frredss: CaseStudy = {
     { value: "11", label: "map layers, from fire hazard zones to sawmills" },
     { value: "4", label: "major upgrades in one rebuild: React, Leaflet, Router and TypeScript" },
   ],
+  decisions: {
+    title: "Three calls that shaped it",
+    lead: "The models already worked. The app around them made runs hard to keep and hard to share.",
+    items: [
+      {
+        title: "Routes before features",
+        chose: "Move to React Router first and split the map page up.",
+        over: "Adding features to the one page that was there.",
+        why: "Saved runs needed an address to live at: /pages/model/:modelID.",
+      },
+      {
+        title: "Runs live on the server",
+        chose: "A run is stored and shared as a short link.",
+        over: "Asking people to enter every input again.",
+        why: "The link brings back the model, the inputs and both map points.",
+      },
+      {
+        title: "Ask before leaving",
+        chose: "Leaving the page during a run asks first.",
+        over: "Letting the run disappear.",
+        why: "A run can take a while, and nobody should lose one to a stray click.",
+      },
+    ],
+  },
   ownership: {
     heading: "What I shipped",
     intro:
@@ -988,9 +1101,6 @@ const frredss: CaseStudy = {
       { kicker: "Pipeline", title: "Batch loads on the cluster", detail: "A SLURM job on the campus cluster prepares the clusters; a separate script loads county files with COPY and moves loaded and failed files aside, so a rerun picks up where it stopped." },
     ],
     decisions: [
-      { title: "Routes before features", detail: "Moving to React Router first gave saved runs somewhere to live: /pages/model/:modelID." },
-      { title: "Runs as short links", detail: "A run is stored on the server and shared as a short link that restores the model, the inputs and the map points." },
-      { title: "Don't lose a run", detail: "A run can take a while, so leaving the page mid-run asks first." },
     ],
     chips: ["React 18", "TypeScript", "Leaflet", "Recharts", "Victory", "Bootstrap", "Express", "PostgreSQL", "PostGIS", "Azure", "Python", "SLURM"],
   },
@@ -1048,6 +1158,30 @@ const portfolio: CaseStudy = {
     { value: "0", label: "3D libraries. The terrain is raw WebGL2" },
     { value: "1", label: "noise function behind the hero, the loader, the pins and the trail", accent: true },
   ],
+  decisions: {
+    title: "Three things I threw out",
+    lead: "The hero went through a lot of drafts. These three changed it the most.",
+    items: [
+      {
+        title: "The trail left WebGL",
+        chose: "An SVG path cast down onto the land and projected every frame.",
+        over: "A ribbon drawn in the shader.",
+        why: "It broke wherever a ridge hid it. As SVG it stays whole and sharp.",
+      },
+      {
+        title: "The land holds still",
+        chose: "The camera sways slowly over fixed ground.",
+        over: "Land that drifted toward you.",
+        why: "The pins bobbed and the trail tangled as the hills moved under it.",
+      },
+      {
+        title: "The loader became a map",
+        chose: "A contour survey of the same land, which tips back into the hero.",
+        over: "A plain orange screen.",
+        why: "The wait now shows you the place you're about to land in.",
+      },
+    ],
+  },
   ownership: {
     heading: "What I made",
     intro: "All of it, design to deploy. The hero alone went through more drafts than I'll admit to.",
@@ -1202,7 +1336,6 @@ const portfolio: CaseStudy = {
       { title: "One noise, four uses", detail: "The shader, the pin placement, the trail and the loader's contour map share one simplex noise, so the map you see first is the land you arrive on." },
       { title: "Keep the GPU cheap", detail: "The canvas pauses offscreen and in background tabs, caps pixel density and draws a lighter mesh on phones." },
       { title: "An image, not markup", detail: "The loader's 142 contour lines ship as one animated SVG file, which keeps them out of the HTML and the hydration payload." },
-      { title: "The trail left the shader", detail: "Drawn in WebGL it broke wherever a ridge hid it. Now it's laid out once per resize as a screen-space switchback, each point cast down onto the land, then projected every frame as a plain SVG path, so it stays whole and sharp." },
     ],
     chips: ["Next.js 15", "React 19", "TypeScript", "Tailwind CSS 4", "WebGL2", "GLSL", "SVG", "GSAP", "Lenis", "next/font", "next/og", "JSON-LD", "d3-contour", "Netlify"],
   },

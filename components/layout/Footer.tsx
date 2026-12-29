@@ -14,7 +14,7 @@ export default function Footer() {
   return (
     <footer id="contact" aria-labelledby="contact-title" className="foot">
       <p className="foot-lead" data-split>
-        Looking for a full-stack or applied AI role.{" "}
+        Looking for a frontend, design engineering or full-stack role.{" "}
         <span className="text-muted">I reply faster than my builds finish.</span>
       </p>
 
